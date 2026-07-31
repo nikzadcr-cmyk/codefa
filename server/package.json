@@ -1,0 +1,13 @@
+{
+  "name": "codefa-ssh-bridge",
+  "version": "1.0.0",
+  "description": "پل WebSocket→SSH برای ترمینال واقعی اپ کدفا",
+  "main": "ssh-bridge.js",
+  "scripts": {
+    "start": "node ssh-bridge.js"
+  },
+  "dependencies": {
+    "ssh2": "^1.15.0",
+    "ws": "^8.18.0"
+  }
+}
