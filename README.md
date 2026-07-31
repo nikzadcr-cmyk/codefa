@@ -6,7 +6,7 @@
 
 **ایجنت کدنویسی فارسی روی موبایل — مثل Cursor، اما توی جیبت**
 
-[![Build & Test](https://github.com/USERNAME/codefa/actions/workflows/build.yml/badge.svg)](https://github.com/USERNAME/codefa/actions/workflows/build.yml)
+[![Build & Test](https://github.com/nikzadcr-cmyk/codefa/actions/workflows/build.yml/badge.svg)](https://github.com/nikzadcr-cmyk/codefa/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7C5CFF.svg)](LICENSE)
 [![Expo](https://img.shields.io/badge/Expo-57-1B2440.svg)](https://expo.dev)
 
@@ -28,7 +28,7 @@
 ## 🚀 شروع سریع (تست روی گوشی — ۲ دقیقه)
 
 ```bash
-git clone https://github.com/USERNAME/codefa.git
+git clone https://github.com/nikzadcr-cmyk/codefa.git
 cd codefa
 npm install
 npx expo start
@@ -43,7 +43,7 @@ npx expo start
 هر پوش به `main` به‌صورت خودکار:
 1. تایپ‌ها را بررسی می‌کند ✅
 2. نسخهٔ وب را می‌سازد 🏗
-3. روی **GitHub Pages** منتشر می‌کند: `https://USERNAME.github.io/codefa`
+3. روی **GitHub Pages** منتشر می‌کند: `https://nikzadcr-cmyk.github.io/codefa`
 
 > اگر اسم ریپو را عوض کردی، مقدار `experiments.baseUrl` در `app.json` را هم به `/نام-ریپو` تغییر بده.
 
