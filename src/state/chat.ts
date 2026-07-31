@@ -11,6 +11,8 @@ export interface ToolCallMeta {
   id: string;
   name: string;
   args: string;
+  /** امضای فکریٔ Gemini 3 برای برگرداندن به API */
+  sig?: string;
 }
 
 export interface UIMessage {
@@ -51,6 +53,7 @@ function toOAI(list: UIMessage[]): OAIChatMessage[] {
           id: t.id,
           type: 'function' as const,
           function: { name: t.name, arguments: t.args },
+          ...(t.sig ? { extra_content: { google: { thought_signature: t.sig } } } : {}),
         }));
       }
       out.push(msg);
@@ -145,6 +148,7 @@ export const useChat = create<ChatState>()(
               id: t.id,
               name: t.function.name,
               args: t.function.arguments,
+              sig: t.extra_content?.google?.thought_signature,
             }));
             updateMsg(currentAssistantId, {
               content: turn.content,

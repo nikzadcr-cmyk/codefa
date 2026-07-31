@@ -5,6 +5,8 @@ export interface OAIToolCall {
   id: string;
   type: 'function';
   function: { name: string; arguments: string };
+  /** امضای فکریٔ Gemini 3 — باید دست‌نخورده برگردد */
+  extra_content?: { google?: { thought_signature?: string } };
 }
 
 export interface OAIChatMessage {
@@ -146,11 +148,33 @@ function buildBody(cfg: ClientConfig, params: ChatParams, stream: boolean): { ur
       }),
     };
   }
+  const isGoogle = cfg.baseUrl.includes('generativelanguage.googleapis.com');
+  const messages = isGoogle
+    ? params.messages.map((m) => {
+        if (m.role === 'assistant' && m.tool_calls?.length) {
+          // Gemini 3: امضای فکری الزامی است؛ برای پیام‌های قدیمی از امضای دامی گوگل استفاده می‌کنیم
+          return {
+            ...m,
+            tool_calls: m.tool_calls.map((tc) => ({
+              ...tc,
+              extra_content: tc.extra_content ?? {
+                google: { thought_signature: 'skip_thought_signature_validator' },
+              },
+            })),
+          };
+        }
+        if (m.role === 'tool') {
+          const { name, ...rest } = m;
+          return rest;
+        }
+        return m;
+      })
+    : params.messages;
   return {
     url: cfg.baseUrl + '/chat/completions',
     body: JSON.stringify({
       model: cfg.model,
-      messages: params.messages,
+      messages,
       tools: params.tools,
       temperature: params.temperature,
       stream,
@@ -168,6 +192,7 @@ function parseOAIComplete(json: any): AssistantTurn {
       id: t.id,
       type: 'function' as const,
       function: { name: t?.function?.name ?? '', arguments: t?.function?.arguments ?? '' },
+      ...(t?.extra_content ? { extra_content: t.extra_content } : {}),
     })),
   };
 }
@@ -239,6 +264,11 @@ export function chatStream(cfg: ClientConfig, params: ChatParams, onDelta: (text
         if (delta?.id) tc.id = delta.id;
         if (delta?.function?.name) tc.function.name += delta.function.name;
         if (delta?.function?.arguments) tc.function.arguments += delta.function.arguments;
+        const sig: string | undefined = delta?.extra_content?.google?.thought_signature;
+        if (sig) {
+          const prev = tc.extra_content?.google?.thought_signature ?? '';
+          tc.extra_content = { google: { thought_signature: prev + sig } };
+        }
       };
 
       const handleLine = (line: string) => {

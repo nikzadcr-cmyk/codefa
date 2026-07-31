@@ -332,7 +332,7 @@ export default function SettingsScreen() {
         {/* درباره */}
         <Card title="دربارهٔ کدفا" icon="information-circle-outline">
           <Text style={styles.about}>
-            کدفا 💜 نسخهٔ ۱.۱.۰{'\n'}
+            کدفا 💜 نسخهٔ ۱.۱.۱{'\n'}
             ایجنت کدنویسی فارسی روی موبایل — {PROVIDERS.length} سرویس هوش مصنوعی + تشخیص خودکار + ترمینال.{'\n'}
             متن‌باز با مجوز MIT — گیت‌هاب: nikzadcr-cmyk/codefa
           </Text>
