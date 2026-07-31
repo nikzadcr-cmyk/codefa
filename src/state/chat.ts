@@ -22,6 +22,7 @@ export interface UIMessage {
   toolName?: string;
   toolArgs?: string;
   toolStatus?: 'running' | 'done' | 'error';
+  ts?: number;
 }
 
 const MAX_ITERATIONS = 12;
@@ -98,7 +99,7 @@ export const useChat = create<ChatState>()(
         const trimmed = text.trim();
         if (!trimmed || get().sending) return;
 
-        const userMsg: UIMessage = { id: rid(), role: 'user', content: trimmed };
+        const userMsg: UIMessage = { id: rid(), role: 'user', content: trimmed, ts: Date.now() };
         set({ messages: [...get().messages, userMsg], sending: true });
         abortCtl = new AbortController();
 
@@ -108,7 +109,7 @@ export const useChat = create<ChatState>()(
 
         let currentAssistantId = '';
         const newAssistant = () => {
-          const m: UIMessage = { id: rid(), role: 'assistant', content: '' };
+          const m: UIMessage = { id: rid(), role: 'assistant', content: '', ts: Date.now() };
           currentAssistantId = m.id;
           appendMsg(m);
         };
@@ -163,6 +164,7 @@ export const useChat = create<ChatState>()(
                 toolName: tc.function.name,
                 toolArgs: tc.function.arguments,
                 toolStatus: 'running',
+                ts: Date.now(),
               };
               appendMsg(tmsg);
 

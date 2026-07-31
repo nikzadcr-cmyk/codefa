@@ -1,6 +1,7 @@
 // تب گفتگو با ایجنت کدفا
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -45,17 +46,21 @@ const SUGGESTIONS = [
   'یه بازی حدس عدد توی مرورگر بساز',
 ];
 
+const fmtTime = (ts?: number) =>
+  (ts ? new Date(ts).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) : '');
+
 function ToolCard({ m }: { m: UIMessage }) {
   const [open, setOpen] = useState(false);
   const running = m.toolStatus === 'running';
   const failed = m.toolStatus === 'error';
+  const borderColor = failed ? colors.red : running ? colors.accent : colors.green;
   let argHint = '';
   try {
     const a = JSON.parse(m.toolArgs || '{}');
     argHint = a.path ?? a.command ?? '';
   } catch {}
   return (
-    <TouchableOpacity activeOpacity={0.8} onPress={() => setOpen((v) => !v)} style={[styles.toolCard, failed && { borderColor: colors.red }]}>
+    <TouchableOpacity activeOpacity={0.8} onPress={() => setOpen((v) => !v)} style={[styles.toolCard, { borderLeftColor: borderColor }]}>
       <View style={styles.toolRow}>
         {running ? (
           <ActivityIndicator size={14} color={colors.accent} />
@@ -88,6 +93,7 @@ function MessageItem({ m }: { m: UIMessage }) {
     return (
       <View style={styles.userBubble}>
         <Text style={styles.userText}>{m.content}</Text>
+        {m.ts ? <Text style={styles.timeUser}>{fmtTime(m.ts)}</Text> : null}
       </View>
     );
   }
@@ -96,6 +102,7 @@ function MessageItem({ m }: { m: UIMessage }) {
       <View style={styles.assistantHeader}>
         <Ionicons name="sparkles" size={13} color={colors.accent} />
         <Text style={styles.assistantName}>کدفا</Text>
+        {m.ts ? <Text style={styles.timeHead}>{fmtTime(m.ts)}</Text> : null}
       </View>
       {m.content ? (
         <MarkdownText text={m.content} />
@@ -160,9 +167,9 @@ export default function ChatScreen() {
           </View>
           <View style={styles.headerTitle}>
             <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 6 }}>
-              <View style={styles.logoDot}>
+              <LinearGradient colors={['#8E6BFF', '#5B3FE8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.logoDot}>
                 <Ionicons name="sparkles" size={14} color="#fff" />
-              </View>
+              </LinearGradient>
               <Text style={styles.title}>کدفا</Text>
             </View>
             <Text style={styles.subtitle} numberOfLines={1}>
@@ -184,9 +191,9 @@ export default function ChatScreen() {
         <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={styles.messages} keyboardShouldPersistTaps="handled">
           {messages.length === 0 ? (
             <View style={styles.hero}>
-              <View style={styles.heroLogo}>
+              <LinearGradient colors={['#8E6BFF', '#4C2FD6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heroLogo}>
                 <Ionicons name="sparkles" size={34} color="#fff" />
-              </View>
+              </LinearGradient>
               <Text style={styles.heroTitle}>سلام! من کدفام 👋</Text>
               <Text style={styles.heroSub}>
                 ایجنت کدنویسی فارسی تو — فایل می‌سازم، کد می‌زنم و توی همین گوشی اجرا می‌کنم.
@@ -208,15 +215,17 @@ export default function ChatScreen() {
         {/* ورودی */}
         <View style={styles.composer}>
           <TouchableOpacity
-            style={[styles.sendBtn, (sending || !input.trim()) && { opacity: sending ? 1 : 0.5 }]}
+            style={[styles.sendWrap, (sending || !input.trim()) && { opacity: sending ? 1 : 0.55 }]}
             onPress={() => (sending ? stop() : submit())}
             disabled={!sending && !input.trim()}
             activeOpacity={0.85}>
-            {sending ? (
-              <Ionicons name="stop" size={18} color="#fff" />
-            ) : (
-              <Ionicons name="send" size={17} color="#fff" style={{ transform: [{ scaleX: -1 }] }} />
-            )}
+            <LinearGradient colors={['#8E6BFF', '#5B3FE8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.sendBtn}>
+              {sending ? (
+                <Ionicons name="stop" size={18} color="#fff" />
+              ) : (
+                <Ionicons name="send" size={17} color="#fff" style={{ transform: [{ scaleX: -1 }] }} />
+              )}
+            </LinearGradient>
           </TouchableOpacity>
           <TextInput
             style={styles.input}
@@ -262,7 +271,6 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 8,
-    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -287,7 +295,6 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 24,
-    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: colors.accent,
@@ -328,6 +335,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   userText: { color: colors.text, fontSize: 14.5, lineHeight: 23, textAlign: 'right', writingDirection: 'rtl', fontFamily: font },
+  timeUser: { color: 'rgba(230,236,245,0.45)', fontSize: 9, fontFamily: font, alignSelf: 'flex-start', marginTop: 3 },
+  timeHead: { color: colors.faint, fontSize: 9.5, fontFamily: font },
   assistantBubble: {
     alignSelf: 'stretch',
     backgroundColor: colors.assistantBubble,
@@ -347,6 +356,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
+    borderLeftWidth: 3,
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
@@ -392,12 +402,6 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     writingDirection: 'rtl',
   },
-  sendBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  sendWrap: { width: 42, height: 42, borderRadius: 14, overflow: 'hidden' },
+  sendBtn: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
